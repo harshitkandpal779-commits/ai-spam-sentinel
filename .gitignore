@@ -1,0 +1,21 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.env
+
+# Model Checkpoints & Large Artifacts
+models/*.pkl
+*.joblib
+
+# Streamlit run cache
+.streamlit/
+
+# OS-specific
+.DS_Store
+Thumbs.db

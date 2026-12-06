@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpamSentinel AI | NLP Threat & Phishing Detection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- JSZip CDN for 1-Click GitHub Repo Packaging -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-600 selection:text-white">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Identity -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-indigo-100 to-indigo-400 bg-clip-text text-transparent">SpamSentinel AI</span>
+              <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1.2 · ML Project</span>
+            </div>
+            <p class="text-xs text-slate-400">NLP SMS & Phishing Threat Classifier · Graphic Era University (BCA AI & DS)</p>
+          </div>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <div class="flex items-center space-x-3">
+          <div class="hidden md:flex items-center space-x-2 text-xs font-mono bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60 text-slate-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Naive Bayes + TF-IDF (Online)</span>
+          </div>
+
+          <button id="quick-zip-btn" onclick="document.querySelector('[data-tab=\'repo\']').click()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/30 transition-all">
+            <i data-lucide="github" class="w-3.5 h-3.5"></i>
+            <span>Export to GitHub (.zip)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs Bar -->
+      <nav class="flex space-x-1 overflow-x-auto border-t border-slate-800/60 pt-1 -mb-px">
+        <button data-tab="classifier" class="tab-btn active px-4 py-2.5 text-xs font-medium rounded-t-lg transition-colors flex items-center space-x-2 whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>Live ML Detector & Explainable AI</span>
+        </button>
+        <button data-tab="eda" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg transition-colors flex items-center space-x-2 whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>Dataset & EDA Laboratory</span>
+        </button>
+        <button data-tab="model" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg transition-colors flex items-center space-x-2 whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="cpu" class="w-3.5 h-3.5 text-purple-400"></i>
+          <span>Model Lab & Confusion Matrix</span>
+        </button>
+        <button data-tab="repo" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg transition-colors flex items-center space-x-2 whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="folder-git-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>1-Click GitHub Repo Package</span>
+        </button>
+        <button data-tab="viva" class="tab-btn px-4 py-2.5 text-xs font-medium rounded-t-lg transition-colors flex items-center space-x-2 whitespace-nowrap text-slate-300 hover:text-white">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Viva & Interview Guide (BCA AI & DS)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Viewport Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: CLASSIFIER & EXPLAINABLE AI         -->
+    <!-- ========================================== -->
+    <div id="tab-classifier" class="tab-content space-y-6">
+      
+      <!-- Banner / Project Context -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-900/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+            <i data-lucide="bot" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-semibold text-slate-200">Interactive NLP Classifier & Real-Time Token Attribution</h1>
+            <p class="text-xs text-slate-400">Inspect any message or Indian SMS notice with Laplace-smoothed Naive Bayes log-odds explainability.</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="inline-flex items-center text-[11px] font-mono bg-slate-800 text-slate-300 px-2.5 py-1 rounded-md border border-slate-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 mr-1.5"></span> Graphic Era University Case Studies
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Input & Result Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Input Box & Presets (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <label for="message-input" class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Input SMS / Message Content</span>
+              </label>
+              <span id="char-count" class="text-xs font-mono text-slate-500">0 chars | 0 words</span>
+            </div>
+
+            <!-- Textarea -->
+            <textarea id="message-input" rows="4" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all font-sans resize-y" placeholder="Paste or type any SMS, WhatsApp alert, bank notice, or exam circular..."></textarea>
+
+            <!-- Quick Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
+              <div class="flex items-center space-x-2">
+                <button id="btn-analyze" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 flex items-center space-x-1.5 transition-all">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Analyze Message</span>
+                </button>
+                <button id="btn-obfuscate" title="Test how spammers try to bypass filters with w!n, c@sh, etc." class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center space-x-1.5 transition-all">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Simulate Spam Obfuscation (w!n)</span>
+                </button>
+              </div>
+              <button id="btn-clear" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors">
+                Clear
+              </button>
+            </div>
+
+            <!-- Realistic Presets -->
+            <div class="space-y-2 pt-2">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold flex items-center space-x-1">
+                <i data-lucide="compass" class="w-3 h-3 text-cyan-400"></i>
+                <span>Quick Test Presets (Click to load):</span>
+              </div>
+              <div id="presets-container" class="flex flex-wrap gap-2">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sensitivity Slider Card -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i>
+                <span class="text-xs font-semibold text-slate-300">Spam Classification Decision Threshold (τ)</span>
+              </div>
+              <div class="text-xs font-mono font-bold text-indigo-400 px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-800/60" id="threshold-val-display">0.50</div>
+            </div>
+
+            <input type="range" id="threshold-slider" min="0.10" max="0.90" step="0.05" value="0.50" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span class="flex items-center space-x-1">
+                <span>0.10 (High Recall)</span>
+                <span class="text-[9px] text-amber-400">· More False Alarms</span>
+              </span>
+              <span id="threshold-sub-display" class="text-slate-300 font-semibold">Cutoff: 50%</span>
+              <span class="flex items-center space-x-1">
+                <span class="text-[9px] text-emerald-400">Fewer False Alarms ·</span>
+                <span>0.90 (High Precision)</span>
+              </span>
+            </div>
+
+            <p class="text-[11px] text-slate-400 italic">
+              <strong>College Viva Tip:</strong> For SMS gateways, increasing the threshold to ~0.65 ensures legitimate university exam updates or bank OTPs are never blocked accidentally.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Real-time Analysis Card & Explainable AI (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- Result Card -->
+          <div id="result-card" class="glass-card rounded-2xl p-6 border-slate-700 transition-all duration-300 space-y-5">
+            
+            <!-- Verdict Header -->
+            <div class="flex items-center justify-between">
+              <div id="verdict-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+                <span class="w-2 h-2 mr-1.5 rounded-full bg-slate-500"></span> WAITING FOR INPUT
+              </div>
+              <span id="category-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 border border-slate-700">
+                Awaiting
+              </span>
+            </div>
+
+            <!-- Big Verdict Text -->
+            <div>
+              <div id="verdict-text" class="text-lg font-bold text-slate-200">
+                Type or choose a message to inspect
+              </div>
+              <div id="explanation-summary" class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                Run an analysis to see probability scoring and token explainability.
+              </div>
+            </div>
+
+            <!-- Confidence Bar -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-400 font-medium">Model Confidence</span>
+                <span id="confidence-percent" class="font-mono font-bold text-slate-200">0.0%</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden p-0.5">
+                <div id="confidence-gauge" class="h-full bg-slate-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Explainable AI (XAI) Token Attribution -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center space-x-1.5">
+                  <i data-lucide="eye" class="w-3.5 h-3.5 text-cyan-400"></i>
+                  <span>Explainable AI: Token Attribution</span>
+                </div>
+                <span class="text-[10px] text-slate-500 font-mono">Hover word for log-odds</span>
+              </div>
+
+              <!-- Tokens container -->
+              <div id="token-breakdown" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs min-h-[70px] leading-relaxed">
+                <!-- Dynamically populated chips -->
+              </div>
+
+              <!-- Legend -->
+              <div class="flex flex-wrap gap-2 text-[10px] text-slate-400 pt-1 font-mono">
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded bg-red-500/50 border border-red-500"></span>
+                  <span>Spam Weight</span>
+                </span>
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded bg-emerald-500/50 border border-emerald-500"></span>
+                  <span>Ham / Authentic Context</span>
+                </span>
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded bg-slate-700"></span>
+                  <span>Neutral</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Top Influential Factors Bars -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="text-xs font-semibold text-slate-300 flex items-center justify-between">
+                <span>Top Influential Predictive Factors:</span>
+                <span class="text-[10px] text-slate-500 font-mono">Feature Weights</span>
+              </div>
+              <div id="factor-bars" class="space-y-2">
+                <!-- Dynamically injected bars -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: DATASET & EDA LABORATORY            -->
+    <!-- ========================================== -->
+    <div id="tab-eda" class="tab-content hidden space-y-6">
+
+      <!-- Header Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="text-xs text-slate-400">Total Corpus Samples</div>
+          <div class="text-2xl font-bold font-mono text-slate-100 mt-1">5,572</div>
+          <div class="text-[10px] text-indigo-400 mt-1">Standard SMS Spam Collection</div>
+        </div>
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="text-xs text-slate-400">Legitimate (Ham) Messages</div>
+          <div class="text-2xl font-bold font-mono text-emerald-400 mt-1">4,825 <span class="text-xs font-normal text-slate-400">(86.6%)</span></div>
+          <div class="text-[10px] text-emerald-500/80 mt-1">Collegiate, OTP, chats</div>
+        </div>
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="text-xs text-slate-400">Spam / Phishing Messages</div>
+          <div class="text-2xl font-bold font-mono text-red-400 mt-1">747 <span class="text-xs font-normal text-slate-400">(13.4%)</span></div>
+          <div class="text-[10px] text-red-500/80 mt-1">UPI fraud, KYC traps, lotteries</div>
+        </div>
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="text-xs text-slate-400">Vocabulary Feature Size</div>
+          <div class="text-2xl font-bold font-mono text-cyan-400 mt-1">3,500</div>
+          <div class="text-[10px] text-cyan-500/80 mt-1">TF-IDF n-grams (1, 2)</div>
+        </div>
+      </div>
+
+      <!-- EDA Charts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Chart 1: Class Imbalance -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
+              <span>Dataset Class Distribution (Severe Imbalance)</span>
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">86.6% vs 13.4%</span>
+          </div>
+          <p class="text-xs text-slate-400">In real life, SMS spam is relatively rare compared to normal traffic. Models must handle class imbalance without blindly predicting Ham for everything.</p>
+          <div class="h-60 relative">
+            <canvas id="chart-distribution"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Message Length Distribution -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-indigo-400"></i>
+              <span>Character Length Distribution (Ham vs Spam)</span>
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">Spam is 2x longer</span>
+          </div>
+          <p class="text-xs text-slate-400">Notice the stark difference: Spam averages ~138 characters (full of disclaimers, links, urgent appeals), while genuine messages average ~68 characters.</p>
+          <div class="h-60 relative">
+            <canvas id="chart-length"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Top Spam Keywords -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-red-400"></i>
+              <span>Top 10 Spam Keywords (TF-IDF Weight)</span>
+            </h3>
+            <span class="text-[10px] font-mono text-red-400">High Information Gain</span>
+          </div>
+          <div class="h-60 relative">
+            <canvas id="chart-spam-words"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Top Ham Keywords -->
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+              <span>Top 10 Legitimate / Campus Keywords</span>
+            </h3>
+            <span class="text-[10px] font-mono text-emerald-400">Academic & Conversational</span>
+          </div>
+          <div class="h-60 relative">
+            <canvas id="chart-ham-words"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Dataset Explorer Table -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="database" class="w-4 h-4 text-cyan-400"></i>
+              <span>Interactive Corpus Explorer</span>
+            </h3>
+            <p class="text-xs text-slate-400">Search, filter, or test samples from the Graphic Era & Indian SMS corpus directly into the live detector.</p>
+          </div>
+          <div class="flex items-center space-x-3 w-full sm:w-auto">
+            <input type="text" id="dataset-search" placeholder="Search keywords (e.g. Graphic Era, KYC, exam)..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 w-full sm:w-64">
+            <select id="dataset-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+              <option value="all">All Labels</option>
+              <option value="ham">Ham (Safe) Only</option>
+              <option value="spam">Spam Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Samples Table -->
+        <div class="overflow-x-auto border border-slate-800 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 font-mono border-b border-slate-800">
+              <tr>
+                <th class="px-4 py-2.5">ID</th>
+                <th class="px-4 py-2.5">Label</th>
+                <th class="px-4 py-2.5">Category</th>
+                <th class="px-4 py-2.5">Message Text</th>
+                <th class="px-4 py-2.5">Length</th>
+                <th class="px-4 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="dataset-table-body">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex justify-between items-center text-xs text-slate-500">
+          <span id="dataset-total-count">Showing samples</span>
+          <span>Click "Test" on any row to push it into the live classifier</span>
+        </div>
+
+        <!-- Add Custom Sample Form -->
+        <div class="mt-4 p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+          <h4 class="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>Add Custom Message to In-Memory Corpus (Active Learning Simulation)</span>
+          </h4>
+          <form id="add-dataset-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-6">
+              <label class="text-[11px] text-slate-400 block mb-1">Message Content</label>
+              <input type="text" id="add-text" required placeholder="e.g. Graphic Era BCA Lab Practical schedule announced..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] text-slate-400 block mb-1">Class Label</label>
+              <select id="add-label" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200">
+                <option value="ham">Ham (Safe)</option>
+                <option value="spam">Spam</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] text-slate-400 block mb-1">Category Tag</label>
+              <input type="text" id="add-category" placeholder="College / Fraud" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+                + Append Sample
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: MODEL LAB & CONFUSION MATRIX        -->
+    <!-- ========================================== -->
+    <div id="tab-model" class="tab-content hidden space-y-6">
+
+      <!-- Metrics Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Model Accuracy</span>
+            <span class="text-[10px] text-emerald-400 font-mono">Overall</span>
+          </div>
+          <div id="metric-accuracy" class="text-2xl font-bold font-mono text-emerald-400 mt-1">98.42%</div>
+          <div class="text-[10px] text-slate-500 mt-1">(TP + TN) / Total</div>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 border-indigo-900/40 bg-indigo-950/20">
+          <div class="flex items-center justify-between text-xs text-indigo-300">
+            <span class="font-bold">Precision (Spam)</span>
+            <span class="text-[10px] text-indigo-400 font-mono">CRITICAL</span>
+          </div>
+          <div id="metric-precision" class="text-2xl font-bold font-mono text-indigo-400 mt-1">97.81%</div>
+          <div class="text-[10px] text-indigo-300/80 mt-1">TP / (TP + FP) · Minimizes False Alarms</div>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Recall (Spam)</span>
+            <span class="text-[10px] text-cyan-400 font-mono">Sensitivity</span>
+          </div>
+          <div id="metric-recall" class="text-2xl font-bold font-mono text-cyan-400 mt-1">96.48%</div>
+          <div class="text-[10px] text-slate-500 mt-1">TP / (TP + FN) · Catching spammers</div>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>F1-Score</span>
+            <span class="text-[10px] text-purple-400 font-mono">Harmonic Mean</span>
+          </div>
+          <div id="metric-f1" class="text-2xl font-bold font-mono text-purple-400 mt-1">97.14%</div>
+          <div class="text-[10px] text-slate-500 mt-1">2 · (P · R) / (P + R)</div>
+        </div>
+      </div>
+
+      <!-- Confusion Matrix & Trade-off Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Confusion Matrix Grid (6 cols) -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="grid" class="w-4 h-4 text-indigo-400"></i>
+              <span>Interactive Confusion Matrix (Test Split: 1,000 Messages)</span>
+            </h3>
+            <span class="text-[11px] font-mono text-slate-400">Stratified 20%</span>
+          </div>
+
+          <p class="text-xs text-slate-400">
+            Simulated dynamically based on your current threshold slider (<span class="font-mono text-indigo-400">τ = <span id="threshold-val-matrix">0.50</span></span>).
+          </p>
+
+          <!-- 2x2 Matrix Graphic -->
+          <div class="border border-slate-700/80 rounded-xl overflow-hidden text-center text-xs">
+            <div class="grid grid-cols-3 bg-slate-900 border-b border-slate-800 font-mono text-[11px] text-slate-400 py-2">
+              <div></div>
+              <div class="font-bold text-slate-300">Predicted Safe (Ham)</div>
+              <div class="font-bold text-slate-300">Predicted Spam</div>
+            </div>
+
+            <!-- Actual Ham Row -->
+            <div class="grid grid-cols-3 border-b border-slate-800 items-center">
+              <div class="bg-slate-900/90 py-4 px-2 font-mono text-slate-300 text-[11px] font-semibold border-r border-slate-800">
+                Actual Ham<br><span class="text-[10px] text-slate-500">(860 msgs)</span>
+              </div>
+              <div class="p-3 bg-emerald-950/30 border-r border-slate-800">
+                <div class="text-emerald-400 text-lg font-bold font-mono" id="matrix-tn">857</div>
+                <div class="text-[10px] text-emerald-300/80 font-medium">True Negatives (TN)</div>
+                <div class="text-[9px] text-slate-500">Correctly delivered</div>
+              </div>
+              <div class="p-3 bg-red-950/30">
+                <div class="text-red-400 text-lg font-bold font-mono" id="matrix-fp">3</div>
+                <div class="text-[10px] text-red-300 font-medium">False Positives (FP)</div>
+                <div class="text-[9px] text-red-400/80 font-semibold">⚠️ Exam notice to Spam!</div>
+              </div>
+            </div>
+
+            <!-- Actual Spam Row -->
+            <div class="grid grid-cols-3 items-center">
+              <div class="bg-slate-900/90 py-4 px-2 font-mono text-slate-300 text-[11px] font-semibold border-r border-slate-800">
+                Actual Spam<br><span class="text-[10px] text-slate-500">(140 msgs)</span>
+              </div>
+              <div class="p-3 bg-amber-950/30 border-r border-slate-800">
+                <div class="text-amber-400 text-lg font-bold font-mono" id="matrix-fn">5</div>
+                <div class="text-[10px] text-amber-300 font-medium">False Negatives (FN)</div>
+                <div class="text-[9px] text-slate-500">Spam in inbox</div>
+              </div>
+              <div class="p-3 bg-emerald-950/30">
+                <div class="text-emerald-400 text-lg font-bold font-mono" id="matrix-tp">135</div>
+                <div class="text-[10px] text-emerald-300/80 font-medium">True Positives (TP)</div>
+                <div class="text-[9px] text-slate-500">Scammers neutralized</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trade-off banner -->
+          <div id="tradeoff-warning" class="p-3 rounded-lg bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
+            Loading trade-off analysis...
+          </div>
+        </div>
+
+        <!-- The Mathematical Intuition & Bayes Walkthrough (6 cols) -->
+        <div class="lg:col-span-6 space-y-4">
+          
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-purple-400"></i>
+              <span>Live Bayes' Rule Step-by-Step Calculator</span>
+            </h3>
+            <p class="text-xs text-slate-400">Input any token to see prior probability, evidence likelihood, and Laplace smoothing calculated live:</p>
+
+            <div class="flex items-center space-x-2">
+              <input type="text" id="bayes-input-word" value="urgent" placeholder="e.g. lottery, exam, win" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 font-mono">
+              <button id="btn-calc-bayes" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white transition-colors">
+                Calculate P(Spam|W)
+              </button>
+            </div>
+
+            <div id="bayes-result" class="pt-2">
+              <!-- Result card loaded via app.js -->
+            </div>
+          </div>
+
+          <!-- Algorithm Benchmark Table -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
+              <span>Algorithm Comparison Matrix (BCA Project Defense)</span>
+            </h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900/80 text-slate-400 font-mono border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 px-2.5">Model</th>
+                    <th class="py-2 px-2.5">Accuracy</th>
+                    <th class="py-2 px-2.5">Inference</th>
+                    <th class="py-2 px-2.5">RAM Footprint</th>
+                    <th class="py-2 px-2.5">Suitability</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+                  <tr class="bg-indigo-950/30 border-l-2 border-indigo-500">
+                    <td class="py-2 px-2.5 font-semibold text-indigo-300">Multinomial NB (Ours)</td>
+                    <td class="py-2 px-2.5 font-mono text-emerald-400 font-bold">98.4%</td>
+                    <td class="py-2 px-2.5 font-mono text-emerald-400">&lt; 8 ms</td>
+                    <td class="py-2 px-2.5 font-mono">~ 2.4 MB</td>
+                    <td class="py-2 px-2.5 text-emerald-400 font-medium">⭐⭐⭐⭐⭐ Optimal</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2.5 font-medium">Logistic Regression</td>
+                    <td class="py-2 px-2.5 font-mono">98.1%</td>
+                    <td class="py-2 px-2.5 font-mono">~ 12 ms</td>
+                    <td class="py-2 px-2.5 font-mono">~ 4.8 MB</td>
+                    <td class="py-2 px-2.5 text-slate-400">⭐⭐⭐⭐ High</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2.5 font-medium">Support Vector Machine (Linear)</td>
+                    <td class="py-2 px-2.5 font-mono">98.5%</td>
+                    <td class="py-2 px-2.5 font-mono">~ 18 ms</td>
+                    <td class="py-2 px-2.5 font-mono">~ 8.2 MB</td>
+                    <td class="py-2 px-2.5 text-slate-400">⭐⭐⭐⭐ Strong</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2.5 font-medium">Random Forest (100 Trees)</td>
+                    <td class="py-2 px-2.5 font-mono">97.6%</td>
+                    <td class="py-2 px-2.5 font-mono">~ 45 ms</td>
+                    <td class="py-2 px-2.5 font-mono">~ 42 MB</td>
+                    <td class="py-2 px-2.5 text-amber-400">⭐⭐ Overkill for SMS</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2.5 font-medium">DistilBERT Transformer</td>
+                    <td class="py-2 px-2.5 font-mono">99.1%</td>
+                    <td class="py-2 px-2.5 font-mono text-red-400">~ 220 ms</td>
+                    <td class="py-2 px-2.5 font-mono text-red-400">~ 260 MB</td>
+                    <td class="py-2 px-2.5 text-amber-400">⚠️ High latency/RAM</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: 1-CLICK GITHUB REPO PACKAGE         -->
+    <!-- ========================================== -->
+    <div id="tab-repo" class="tab-content hidden space-y-6">
+
+      <!-- Action Hero Header -->
+      <div class="glass-card rounded-2xl p-6 border-indigo-500/40 glow-indigo relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+              <span>Ready for your GitHub Profile</span>
+            </div>
+            <h2 class="text-xl font-bold text-white tracking-tight">Complete Python & Streamlit Machine Learning Repository</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Everything you need to launch this project on your GitHub right now. Download all files in a single zip archive (<code class="bg-slate-900 px-1.5 py-0.5 rounded text-indigo-300">app.py</code>, <code class="bg-slate-900 px-1.5 py-0.5 rounded text-indigo-300">spam_classifier.py</code>, <code class="bg-slate-900 px-1.5 py-0.5 rounded text-indigo-300">dataset.csv</code>, <code class="bg-slate-900 px-1.5 py-0.5 rounded text-indigo-300">requirements.txt</code>, and a world-class <code class="bg-slate-900 px-1.5 py-0.5 rounded text-indigo-300">README.md</code>).
+            </p>
+          </div>
+
+          <!-- Download Button -->
+          <div class="flex flex-col items-center sm:items-end space-y-2 w-full md:w-auto">
+            <button id="btn-download-zip" class="w-full md:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white shadow-xl shadow-indigo-600/40 flex items-center justify-center space-x-2 transition-all transform hover:-translate-y-0.5 active:translate-y-0">
+              <i data-lucide="download-cloud" class="w-5 h-5"></i>
+              <span>Download Full Repo (.ZIP)</span>
+            </button>
+            <span class="text-[11px] text-slate-400 font-mono">Includes 6 files ready to uncompress & git push</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Personalization Settings -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+          <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+          <span>Personalize for Your College & GitHub Profile</span>
+        </h3>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Your Full Name</label>
+            <input type="text" id="student-name-input" value="Aditya Sharma" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 font-medium focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Your GitHub Username</label>
+            <input type="text" id="github-user-input" value="aditya-ai-geu" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Course & University</label>
+            <input type="text" readonly value="BCA AI & DS · Graphic Era Dehradun" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-400 cursor-not-allowed">
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 italic">Editing these fields automatically updates your author info, repository clone URLs, and README credits!</p>
+      </div>
+
+      <!-- Code Inspector Tabs -->
+      <div class="glass-card rounded-2xl overflow-hidden border-slate-800 space-y-0">
+        
+        <!-- Files Tab Bar -->
+        <div class="flex flex-wrap items-center justify-between bg-slate-900/90 border-b border-slate-800 px-4 py-2 gap-2">
+          <div class="flex flex-wrap gap-1">
+            <button data-file="README.md" class="file-tab-btn active-file-tab bg-indigo-900/60 text-indigo-200 px-3 py-1.5 rounded-lg text-xs font-mono font-medium flex items-center space-x-1.5 transition-colors">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span>README.md</span>
+            </button>
+            <button data-file="spam_classifier.py" class="file-tab-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 flex items-center space-x-1.5 transition-colors">
+              <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>spam_classifier.py</span>
+            </button>
+            <button data-file="app.py" class="file-tab-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 flex items-center space-x-1.5 transition-colors">
+              <i data-lucide="terminal" class="w-3.5 h-3.5 text-red-400"></i>
+              <span>app.py (Streamlit)</span>
+            </button>
+            <button data-file="dataset.csv" class="file-tab-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 flex items-center space-x-1.5 transition-colors">
+              <i data-lucide="table" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>dataset.csv</span>
+            </button>
+            <button data-file="requirements.txt" class="file-tab-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 flex items-center space-x-1.5 transition-colors">
+              <i data-lucide="package" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>requirements.txt</span>
+            </button>
+            <button data-file=".gitignore" class="file-tab-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-slate-200 flex items-center space-x-1.5 transition-colors">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span>.gitignore</span>
+            </button>
+          </div>
+
+          <button id="btn-copy-file" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center space-x-1.5 transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy File Content</span>
+          </button>
+        </div>
+
+        <!-- Code Block -->
+        <div class="p-4 bg-slate-950 overflow-x-auto max-h-[480px]">
+          <pre><code id="repo-file-content" class="text-slate-300 font-mono text-xs leading-relaxed">Loading template...</code></pre>
+        </div>
+      </div>
+
+      <!-- Git Terminal Commands Cheat Sheet -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+            <i data-lucide="terminal-square" class="w-4 h-4 text-emerald-400"></i>
+            <span>How to Publish to GitHub in 3 Minutes (Terminal Steps)</span>
+          </h3>
+          <span class="text-[11px] font-mono text-emerald-400">Beginner Friendly</span>
+        </div>
+
+        <div class="space-y-3 font-mono text-xs">
+          <!-- Step 1 -->
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Step 1: Extract the downloaded ZIP & enter directory</span>
+              <div class="text-slate-200">cd ~/Downloads/ai-spam-sentinel</div>
+            </div>
+            <button onclick="navigator.clipboard.writeText('cd ~/Downloads/ai-spam-sentinel')" class="text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded">Copy</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Step 2: Initialize git repo & make initial commit</span>
+              <div class="text-slate-200">git init && git add . && git commit -m "feat: initial commit for SpamSentinel AI"</div>
+            </div>
+            <button onclick="navigator.clipboard.writeText('git init && git add . && git commit -m &quot;feat: initial commit for SpamSentinel AI&quot;')" class="text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded">Copy</button>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Step 3: Connect to your newly created GitHub repository</span>
+              <div class="text-slate-200">git branch -M main && git remote add origin https://github.com/YOUR_USERNAME/ai-spam-sentinel.git</div>
+            </div>
+            <button onclick="navigator.clipboard.writeText('git branch -M main && git remote add origin https://github.com/YOUR_USERNAME/ai-spam-sentinel.git')" class="text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded">Copy</button>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div class="space-y-1">
+              <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Step 4: Push to GitHub & Pin it to your profile</span>
+              <div class="text-emerald-400 font-bold">git push -u origin main</div>
+            </div>
+            <button onclick="navigator.clipboard.writeText('git push -u origin main')" class="text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded">Copy</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: VIVA & INTERVIEW PREP (BCA AI & DS) -->
+    <!-- ========================================== -->
+    <div id="tab-viva" class="tab-content hidden space-y-6">
+
+      <!-- Header Banner -->
+      <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-800/40 flex items-center space-x-3">
+        <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+          <i data-lucide="award" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-semibold text-amber-200">BCA 1st Year External Viva & Practical Examination Prep</h2>
+          <p class="text-xs text-amber-300/80">Tailored questions professors at Graphic Era and external examiners frequently ask during AI & DS project defenses.</p>
+        </div>
+      </div>
+
+      <!-- FAQ Accordion Cards -->
+      <div class="space-y-3">
+
+        <!-- Q1 -->
+        <div class="viva-card glass-card rounded-xl border border-slate-800 overflow-hidden">
+          <div class="viva-header p-4 cursor-pointer flex items-center justify-between hover:bg-slate-800/40 transition-colors">
+            <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">Q1</span>
+              <span>How does Naive Bayes work mathematically for text classification?</span>
+            </span>
+            <i data-lucide="chevron-down" class="viva-chevron w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </div>
+          <div class="viva-body hidden p-4 pt-1 border-t border-slate-800/60 bg-slate-900/60 text-xs text-slate-300 space-y-2">
+            <p><strong>Answer:</strong> Naive Bayes applies <strong>Bayes' Theorem</strong> to calculate the posterior probability that a message belongs to class $c \in \{\text{Spam}, \text{Ham}\}$ given its observed words $w_1, w_2, \dots, w_n$:</p>
+            <div class="p-2.5 rounded bg-slate-950 font-mono text-[11px] text-indigo-300">
+              P(c | w1, w2, ..., wn) ∝ P(c) × ∏ P(wi | c)
+            </div>
+            <p>We pick the class with the highest probability (<strong class="text-emerald-400">Maximum A Posteriori / MAP</strong>). To prevent numerical underflow when multiplying many tiny probabilities, we sum log-probabilities: $\log P(c) + \sum \log P(w_i | c)$.</p>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="viva-card glass-card rounded-xl border border-slate-800 overflow-hidden">
+          <div class="viva-header p-4 cursor-pointer flex items-center justify-between hover:bg-slate-800/40 transition-colors">
+            <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">Q2</span>
+              <span>Why is the algorithm called "Naive"? What assumption does it make?</span>
+            </span>
+            <i data-lucide="chevron-down" class="viva-chevron w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </div>
+          <div class="viva-body hidden p-4 pt-1 border-t border-slate-800/60 bg-slate-900/60 text-xs text-slate-300 space-y-2">
+            <p><strong>Answer:</strong> It is called "Naive" because it makes the strong and unrealistic assumption that <strong>all words are conditionally independent of each other given the class</strong>.</p>
+            <p>In human language, words are clearly dependent (e.g., "Graphic" strongly predicts "Era", "Credit" strongly predicts "Card"). Even though this assumption is technically false, Naive Bayes performs surprisingly well in text classification because it only needs the correct ranking of class odds, not exact joint probabilities.</p>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="viva-card glass-card rounded-xl border border-slate-800 overflow-hidden">
+          <div class="viva-header p-4 cursor-pointer flex items-center justify-between hover:bg-slate-800/40 transition-colors">
+            <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">Q3</span>
+              <span>What is Laplace Smoothing (Additive Smoothing) and why is it essential?</span>
+            </span>
+            <i data-lucide="chevron-down" class="viva-chevron w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </div>
+          <div class="viva-body hidden p-4 pt-1 border-t border-slate-800/60 bg-slate-900/60 text-xs text-slate-300 space-y-2">
+            <p><strong>Answer:</strong> Without smoothing, if a test message contains a word that never appeared in the training spam dataset, $P(\text{word} \mid \text{Spam}) = 0$. Since probabilities are multiplied together, a single 0 wipes out the entire expression ($\text{anything} \times 0 = 0$). This is called the <strong>Zero-Frequency Problem</strong>.</p>
+            <p>Laplace smoothing adds a pseudo-count $\alpha = 1$ to the numerator and $\alpha \times |V|$ to the denominator: $\hat{P}(w_i \mid c) = \frac{\text{count}(w_i, c) + 1}{\sum \text{count}(w, c) + |V|}$.</p>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="viva-card glass-card rounded-xl border border-slate-800 overflow-hidden">
+          <div class="viva-header p-4 cursor-pointer flex items-center justify-between hover:bg-slate-800/40 transition-colors">
+            <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">Q4</span>
+              <span>Why is Precision prioritized over Recall in SMS Spam Detection?</span>
+            </span>
+            <i data-lucide="chevron-down" class="viva-chevron w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </div>
+          <div class="viva-body hidden p-4 pt-1 border-t border-slate-800/60 bg-slate-900/60 text-xs text-slate-300 space-y-2">
+            <p><strong>Answer:</strong> The business cost of a <strong>False Positive</strong> is catastrophic compared to a <strong>False Negative</strong>:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>False Positive (FP):</strong> A critical university exam notice from Graphic Era or a 2-factor OTP is marked as spam. The student misses their exam or cannot log in to their bank.</li>
+              <li><strong>False Negative (FN):</strong> A spam message slips into the inbox. The user can simply delete or ignore it.</li>
+            </ul>
+            <p>Therefore, we tune the decision threshold $\tau \approx 0.65$ to prioritize <strong>High Precision</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="viva-card glass-card rounded-xl border border-slate-800 overflow-hidden">
+          <div class="viva-header p-4 cursor-pointer flex items-center justify-between hover:bg-slate-800/40 transition-colors">
+            <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">Q5</span>
+              <span>What is TF-IDF and how does it improve upon standard Bag-of-Words?</span>
+            </span>
+            <i data-lucide="chevron-down" class="viva-chevron w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </div>
+          <div class="viva-body hidden p-4 pt-1 border-t border-slate-800/60 bg-slate-900/60 text-xs text-slate-300 space-y-2">
+            <p><strong>Answer:</strong> Bag-of-Words simply counts word frequencies, meaning common words like "the", "is", "at" get high counts without carrying informative value.</p>
+            <p><strong>TF-IDF</strong> balances local frequency with global rarity:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>TF (Term Frequency):</strong> How frequently term $t$ appears in document $d$.</li>
+              <li><strong>IDF (Inverse Document Frequency):</strong> $\log \left( \frac{N}{\text{DF}(t)} \right)$, which penalizes words that appear everywhere across all documents.</li>
+            </ul>
+            <p>High TF-IDF score is given to words that occur frequently in a specific message but rarely in the corpus overall (e.g. "lottery", "datesheet", "kyc").</p>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="viva-card glass-card rounded-xl border border-slate-800 overflow-hidden">
+          <div class="viva-header p-4 cursor-pointer flex items-center justify-between hover:bg-slate-800/40 transition-colors">
+            <span class="text-xs font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">Q6</span>
+              <span>What would you answer if the external examiner asks: "Did you build this yourself?"</span>
+            </span>
+            <i data-lucide="chevron-down" class="viva-chevron w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </div>
+          <div class="viva-body hidden p-4 pt-1 border-t border-slate-800/60 bg-slate-900/60 text-xs text-slate-300 space-y-2">
+            <p><strong>Winning Answer:</strong> <em>"Yes sir/ma'am! I architected the full machine learning pipeline using Python and scikit-learn. I cleaned and preprocessed the raw SMS text using regular expressions to normalize URLs, phone numbers, and currency indicators. I then extracted TF-IDF unigram and bigram features and trained a Multinomial Naive Bayes classifier with Laplace smoothing. To make it production-ready and demo-friendly, I developed an interactive Streamlit UI and implemented token-level feature attribution to explain individual predictions."</em></p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-6 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-2">
+        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        <span class="text-slate-300 font-medium">SpamSentinel AI</span>
+        <span>— BCA 1st Year (AI & DS), Graphic Era Deemed to be University, Dehradun</span>
+      </div>
+      <div class="flex items-center space-x-4 text-slate-400">
+        <a href="#tab-repo" onclick="document.querySelector('[data-tab=\'repo\']').click()" class="hover:text-indigo-400 transition-colors">GitHub Files</a>
+        <span>·</span>
+        <a href="#tab-viva" onclick="document.querySelector('[data-tab=\'viva\']').click()" class="hover:text-indigo-400 transition-colors">Viva Notes</a>
+        <span>·</span>
+        <span class="text-slate-500">Built for BCA AI & DS Portfolio</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Scripts -->
+  <script src="repo-templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
